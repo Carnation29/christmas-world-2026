@@ -13,7 +13,21 @@ const center=[
 `<h2></h2><p>Tap the cottage windows and lantern to light the night.</p><button id="house" aria-label="Cottage windows" aria-pressed="false">${img('house')}</button><button id="lamp" aria-label="Lantern" aria-pressed="false">${lamp}</button>${img("sled","model sled")}${next('Explore our little world')}`,
 `<h2></h2><div class="cord"></div><div class="album"><div class="strip"></div><button id="prev" aria-label="Previous memory">←</button><button id="forward" aria-label="Next memory">→</button><button id="pause">Pause slideshow</button></div><p id="counter" aria-live="polite"></p>${next('To our tree')}`,
 `<h2></h2>${tree}<p id="note"></p>${next('Find your gift')}`,
-`<h2></h2>${img("gifts","model gifts")}<button id="box" aria-label="Open gift"><i>${img('bow')}</i></button><button class="read primary">Open my letter</button>${next('One last page')}`,
+`<h2></h2><button id="box" aria-label="Open gift" aria-haspopup="dialog">
+ <span class="mailer" aria-hidden="true">
+  <span class="lid"><span>For you</span></span>
+  <span class="stationery"><strong></strong><span></span><em></em></span>
+  <span class="pocket"></span>
+  <span class="tie across"></span><span class="tie down"></span>
+  <svg class="knot" viewBox="-60 -40 120 100">
+   <defs><linearGradient id="silk"><stop stop-color="#662d21"/><stop offset=".42" stop-color="#b16b54"/><stop offset="1" stop-color="#58251d"/></linearGradient></defs>
+   <g fill="none" stroke="url(#silk)" stroke-width="10">
+    <path d="M0 0C-16 -32 -59 -27 -43 -10Q-33 -3 0 0C35 -45 72 -13 27 -6Z"/>
+    <path d="M0 0Q-7 25 -34 45M0 0Q20 18 19 44" stroke-width="14"/>
+   </g><rect x="-10" y="-9" width="20" height="19" rx="5" fill="url(#silk)"/>
+  </svg>
+ </span></button>
+ <button class="read" aria-haspopup="dialog">Open my letter</button>${next('Visit the snow globe')}`,
 `<h2></h2>${tree}${img("heart","model heart")}${lamp}${lamp}<p></p><div class="actions"><button class="read">Read my letter again</button><button id="replay">Replay our Christmas</button></div>`]
 const plane=(d,c,html='')=>`<div class="layer ${c}" style="--d:${d}" aria-hidden="true">${html}</div>`
 $('main').innerHTML=center.map((body,i)=>{
@@ -104,7 +118,7 @@ function checkCadence(){
  requestAnimationFrame(measure)
 }
 checkCadence()
-function go(i){sections[i].focus({preventScroll:true});(sections[i]===treeScene?grove:sections[i]).scrollIntoView({behavior:motion.matches?'instant':'smooth'})}
+function go(i){sections[i].focus({preventScroll:true});(sections[i]===treeScene?grove:sections[i]===gift?parcel:sections[i]).scrollIntoView({behavior:motion.matches?'instant':'smooth'})}
 all('.next').forEach((b,i)=>{
  b.href='#'+sections[i+2].id
  b.onclick=e=>{e.preventDefault();go(i+2)}
@@ -112,6 +126,14 @@ all('.next').forEach((b,i)=>{
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||$('dialog').open||!['PageDown','PageUp'].includes(e.key))return
  const current=sections.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2)
+ if(sections[current]===gift&&!motion.matches){
+  if(e.key==='PageDown'&&giftProgress<.98){
+   e.preventDefault()
+   scrollBy({top:parcel.getBoundingClientRect().bottom-gift.clientHeight,behavior:'smooth'})
+   return
+  }
+  if(e.key==='PageUp'&&giftProgress>.01){e.preventDefault();go(current);return}
+ }
  if(sections[current]===treeScene&&e.key==='PageDown'&&travel<.9){e.preventDefault();finishTree();return}
  if(sections[current]===treeScene&&e.key==='PageUp'&&travel>.01){e.preventDefault();go(current);return}
  if(sections[current].offsetHeight>innerHeight+2)return
@@ -288,22 +310,61 @@ treeArrow.onclick=e=>{
  else go(sections.indexOf(treeScene)+1)
 }
 drawTree()
+const gift=$('.s4'), parcel=document.createElement('div')
+parcel.className='parcel'
+gift.before(parcel)
+parcel.append(gift)
+const mail=$('.mailer'), sheet=$('.stationery'), flap=$('.lid'), knot=$('.knot')
+const letterText=story.loveLetter
+const greeting=letterText.indexOf('.')+1, sign=letterText.lastIndexOf('Love,')
+$('.stationery strong').textContent=letterText.slice(0,greeting)
+$('.stationery span').textContent=letterText.slice(greeting,sign>0?sign:undefined).trim()
+$('.stationery em').textContent=sign>0?letterText.slice(sign):''
+let giftProgress=0, giftFrame=0
+function drawGift(){
+ giftFrame=0
+ const rect=parcel.getBoundingClientRect(), h=gift.clientHeight
+ const t=giftProgress=motion.matches?0:Math.min(1,Math.max(0,-rect.top/Math.max(1,rect.height-h)))
+ const phase=(a,b)=>{
+  const x=Math.max(0,Math.min(1,(t-a)/(b-a)))
+  return x*x*(3-2*x)
+ }
+ const settle=phase(0,.21), pull=phase(.24,.4), open=phase(.4,.55)
+ const lift=phase(.54,.73), turn=phase(.71,.91)
+ const angle=22-27*settle+5*open
+ const scale=.74+.26*settle
+ const drop=12*open+105*lift
+ mail.style.transform=`translateY(${drop}cqh) rotate(${angle}deg) scale(${scale})`
+ knot.style.transform=`rotate(${-40*pull}deg) scale(${1-pull})`
+ $('.across').style.transform=`scaleX(${1-pull})`
+ $('.down').style.transform=`scaleY(${1-pull})`
+ flap.style.transform=`perspective(1100px) rotateX(${180*open}deg)`
+ flap.firstElementChild.style.opacity=1-phase(.4,.465)
+ flap.style.zIndex=open>.5?0:3
+ const zoom=Math.min(1.48,.65*h/Math.min(innerWidth*.84,h*.66))
+ sheet.style.transform=`translateY(-${drop+9*lift*(1-turn)}cqh) rotate(${90*(1-turn)}deg) scale(${.96+(zoom-.96)*phase(.81,.94)})`
+ sheet.style.zIndex=lift>.98?5:1
+ sheet.style.setProperty('--ink',.23+.77*phase(.71,.94))
+ $('#box').classList.toggle('unwrapped',t>.81)
+}
+function queueGift(){if(!giftFrame)giftFrame=requestAnimationFrame(drawGift)}
+addEventListener('scroll',()=>{if(gift.classList.contains('active'))queueGift()},{passive:true})
+new ResizeObserver(queueGift).observe(parcel)
+motion.addEventListener('change',queueGift)
+drawGift()
 const letter=$('dialog')
-$('dialog p').textContent=story.loveLetter
-let timer
+$('dialog p').textContent=letterText
 all('.read,#box').forEach(b=>b.onclick=()=>{
- clearTimeout(timer)
- const delay=!motion.matches&&!$('#box').classList.contains('opened')&&$('.s4').contains(b)
- $('#box').classList.add('opened')
- timer=setTimeout(()=>{b.focus({preventScroll:true});letter.showModal()},delay?550:0)
+ b.focus({preventScroll:true})
+ letter.showModal()
 })
 $('#closeLetter').onclick=()=>letter.close()
 $('#secret').onclick=()=>{$('#secret').textContent='One more Christmas wish — you ♥';burst(letter)}
 $('#replay').onclick=()=>{
- clearTimeout(opening);opening=null;clearTimeout(timer)
+ clearTimeout(opening);opening=null
  sections[0].classList.remove('unwrap');sections[1].classList.remove('seen')
  all('[aria-pressed]').forEach(b=>b.ariaPressed='false')
- resetChapters();memory(-index);setPaused(false);$('#box').classList.remove('opened');$('#secret').textContent='Unseal a little wish ♡'
+ resetChapters();memory(-index);setPaused(false);$('#secret').textContent='Unseal a little wish ♡'
  sections[0].focus({preventScroll:true});scrollTo(0,0)
 }
 // Decode the next chapter before it enters the viewport.
@@ -335,6 +396,7 @@ const observer=new IntersectionObserver(entries=>entries.forEach(({target,isInte
  }
  if(target.matches(".s2"))schedule()
  if(target===treeScene)queueTree()
+ if(target===gift)queueGift()
  if(isIntersecting){target.classList.add("seen");active.add(target);if(x||y)queuePointer()}else active.delete(target)
 }))
 sections.forEach(s=>observer.observe(s))
@@ -352,7 +414,7 @@ for(const [i,section] of sections.entries()){
  const theme=edgeArt[section.id]
  drift.classList.add('edge-'+theme)
  drift.style.setProperty('--edge-art','url("art/edges/'+theme+'.svg")')
- const boundary=section===treeScene?grove:section
+ const boundary=section===treeScene?grove:section===gift?parcel:section
  boundary.before(drift)
 }
 let x=0,y=0,u=0,v=0,pending=0,scrolling=false,settled
