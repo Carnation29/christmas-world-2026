@@ -267,6 +267,7 @@ const observer=new IntersectionObserver(entries=>entries.forEach(({target,isInte
 sections.forEach(s=>observer.observe(s))
 // Only update pointer depth while the pointer is moving. Native scroll timelines
 // move the artwork independently, leaving the browser in control of scrolling.
+const edgeArt={page1:'woodland',cocoa:'icing',page2:'film',post:'mail',page3:'baubles',page4:'ribbon',globe:'frost',page5:'wishes'}
 const depthGroups=new Map()
 for(const [i,section] of sections.entries()){
  const layers=[...section.querySelectorAll('.forest,.snow,.pines,.homes,.model,.sprigs,.street,.square,.vista')]
@@ -275,7 +276,9 @@ for(const [i,section] of sections.entries()){
  const drift=document.createElement('div')
  drift.className='seam'
  drift.ariaHidden='true'
- drift.innerHTML='<div class="snowcut"></div><span>✦</span>'
+ const theme=edgeArt[section.id]
+ drift.classList.add('edge-'+theme)
+ drift.style.setProperty('--edge-art','url("art/edges/'+theme+'.svg")')
  section.before(drift)
 }
 let x=0,y=0,u=0,v=0,pending=0,scrolling=false,settled

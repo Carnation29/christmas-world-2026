@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="96" viewBox="0 0 360 96">
+<defs><g id="flake" fill="none" stroke="#fff9e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<path id="axis" d="M0-21V21M-6-16L0-10 6-16M-6 16L0 10 6 16"/>
+<use href="#axis" transform="rotate(60)"/><use href="#axis" transform="rotate(120)"/></g></defs>
+<path fill="#fcf6df" d="M0 35L37 11 79 41 117 19 144 32 191 7 238 34 268 24 308 43 336 18 360 35V58H0Z"/>
+<path fill="#82b0bd" d="M0 45L37 11 35 37 79 47 117 19 119 46 152 42 191 7 190 38 236 46 268 24 267 49 312 50 336 18 360 45V65H0Z"/>
+<path fill="#49758c" d="M0 40Q90 67 180 40T360 40V68Q270 42 180 68T0 68Z"/>
+<path d="M0 58Q90 85 180 58T360 58" stroke="#b9dae1" stroke-width="3" fill="none"/>
+<use href="#flake" transform="translate(90 65)"/><use href="#flake" transform="translate(270 40) scale(.82)"/>
+</svg>

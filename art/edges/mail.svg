@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="96" viewBox="0 0 120 96">
+<defs><pattern id="stripe" width="60" height="96" patternUnits="userSpaceOnUse">
+<path fill="#ad2934" d="M0 65l15-34h14L14 65Z"/><path fill="#254c61" d="M30 65l15-34h14L44 65Z"/></pattern></defs>
+<path fill="#faf0d7" stroke="#c99b5f" d="M-1 24H121V72H-1Z"/>
+<rect y="31" width="120" height="34" fill="url(#stripe)"/>
+<path stroke="#866441" stroke-dasharray="2 4" d="M0 28H120M0 68H120"/>
+</svg>

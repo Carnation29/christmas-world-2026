@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="96" viewBox="0 0 400 96">
+<path fill="#7e1527" d="M0 24Q100 44 200 24T400 24V72Q300 52 200 72T0 72Z"/>
+<path fill="#be2937" stroke="#efc679" stroke-width="3" d="M-2 29Q100 49 200 29T402 29V63Q300 43 200 63T-2 63Z"/>
+<path fill="none" stroke="#f4bc72" stroke-width="2" stroke-dasharray="6 5" d="M0 36Q100 56 200 36T400 36M0 56Q100 76 200 56T400 56"/>
+</svg>

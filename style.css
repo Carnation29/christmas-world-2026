@@ -408,10 +408,12 @@ section.active:not(.s0) .content{animation:none}
 
 /* Continuous paper edges across adjacent stages */
 .seam{position:relative;height:0;pointer-events:none;z-index:2}
-.snowcut{position:absolute;width:102%;left:-1%;top:0;translate:0 -50%;height:clamp(78px,14svh,164px);background:url(art/snowcut.svg) center/100% 100%;filter:drop-shadow(0 -3px 3px #10232f44) drop-shadow(0 6px 5px #31190455)}
-.seam:nth-of-type(2n) .snowcut{scale:-1 1}
-.seam:nth-of-type(3n) .snowcut{scale:1 -1}
-.seam span{position:absolute;left:50%;translate:-50% -50%;color:#b37b32;font-size:clamp(18px,2.5svh,30px);text-shadow:0 1px white}
+.seam:before,.seam:after{content:"";position:absolute;left:0;top:0;width:100%;height:clamp(65px,9.5svh,115px);translate:0 -50%;background:var(--edge-art) center/auto 100% repeat-x;filter:drop-shadow(0 3px 3px #20160750)}
+.seam:after{content:none}
+.edge-mail:after,.edge-ribbon:after{content:"";left:50%;translate:-50% -50%;width:auto;aspect-ratio:1;background:url(art/bow.webp) center/contain no-repeat}
+.edge-mail:after{content:"♥";height:clamp(42px,6.3svh,80px);border-radius:50%;background:#a82330;color:#f6bc7b;box-shadow:inset 0 0 0 4px #811425,inset 0 0 0 6px #d45147;display:grid;place-items:center;font-size:clamp(20px,3.2svh,40px);rotate:-10deg}
+.edge-film:before{height:clamp(58px,8svh,98px)}
+.edge-woodland:before{height:clamp(84px,12svh,140px)}
 main{overflow:clip}
 section{contain:layout paint style;content-visibility:auto;contain-intrinsic-size:auto 100svh}
 section:after{content:'';position:absolute;inset:0;pointer-events:none;background:url(art/grain.jpg);opacity:.078;z-index:6}
@@ -445,7 +447,7 @@ section .next,.s3 .next{bottom:4.4%}
 @media (pointer:coarse), (min-resolution:1.8dppx){
  .layer:is(.far,.bank,.square,.homes,.drift){animation:none}
  .forest{filter:none;opacity:.62}
- .snowcut{filter:drop-shadow(0 3px 3px #31190444)}
+
  .cutframe{filter:none}
  .flap{transition-duration:.65s}
  .strings b{animation:none}
@@ -457,7 +459,7 @@ section .next,.s3 .next{bottom:4.4%}
 .light-motion .gifts,.light-motion .topper{animation:none}
 .light-motion .snowfall,.light-motion .flakes i:nth-child(even),
 .light-motion .flurry i:nth-child(even){display:none}
-.light-motion .cutframe,.light-motion .layer img,.light-motion .snowcut,
+.light-motion .cutframe,.light-motion .layer img,
 .light-motion .forest,.light-motion .model{filter:none}
 .light-motion .unwrap .rim,.light-motion .unwrap .trim{scale:1;transition:opacity .55s}
 .light-motion .s1.seen .sled{animation:none}

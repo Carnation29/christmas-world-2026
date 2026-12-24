@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="96" viewBox="0 0 480 96">
+<defs>
+<g id="pine">
+<path fill="#16483c" d="M-2 0V-9H-19L-9-25H-15L-6-39H-10L0-57 10-39H6L15-25H9L19-9H2V0Z"/>
+<path fill="#42765b" d="M0-57V-9H-19L-9-25H-15L-6-39H-10Z"/>
+<path fill="#fff7dc" d="M0-57L9-40 1-45-9-40ZM-14-25L-5-31 0-27 6-31 14-25 6-27 0-23-7-27Z"/>
+</g></defs>
+<path fill="#94b5ac" d="M0 40Q60 22 120 40T240 40 360 40 480 40V67H0Z"/>
+<g transform="translate(0 64)">
+<use href="#pine" x="39"/><use href="#pine" transform="translate(68 0) scale(.7)"/><use href="#pine" transform="translate(98 2) scale(.85)"/><use href="#pine" transform="translate(260 0) scale(.63)"/><use href="#pine" transform="translate(283 2) scale(.8)"/><use href="#pine" transform="translate(420 4) scale(.98)"/>
+</g>
+<path fill="#d3e2db" d="M0 44Q70 59 150 42T320 47Q407 60 480 44V73Q400 86 310 68T135 68Q67 80 0 73Z"/>
+<path fill="#fff3dc" d="M0 57C80 29 175 76 240 57S420 78 480 57V67C404 89 334 56 240 70S94 53 0 67Z"/>
+<path fill="#d8a958" d="M187 16l3 9 9 3-9 3-3 9-3-9-9-3 9-3ZM369 31l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+</svg>

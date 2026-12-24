@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="96" viewBox="0 0 240 96">
+<defs>
+<pattern id="holes" width="15" height="52" patternUnits="userSpaceOnUse"><rect x="4" y="23" width="8" height="5" rx="1" fill="#e4c795"/></pattern>
+<pattern id="frames" width="60" height="96" patternUnits="userSpaceOnUse"><rect x="3" y="31" width="54" height="34" rx="2" fill="#ffedcb"/></pattern>
+<path id="heart" fill="#ac2431" d="M0 11C-29-6-7-16 0-6 8-16 28-6 0 11Z"/>
+</defs>
+<path fill="#193e35" stroke="#d6af68" stroke-width="2" d="M-2 18H242V78H-2Z"/>
+<path fill="url(#holes)" d="M0 18H240V31H0Z M0 70H240V74H0Z"/>
+<rect y="18" width="240" height="14" fill="url(#holes)" transform="translate(0 45)"/>
+<rect width="240" height="96" fill="url(#frames)"/>
+<use href="#heart" x="30" y="48"/><use href="#heart" x="150" y="48"/>
+<path fill="#799b88" d="M63 64l15-16 6 6 12-14 21 24ZM183 64l16-20 9 9 8-8 21 19Z"/>
+<circle cx="73" cy="40" r="4" fill="#dc9e42"/><circle cx="226" cy="40" r="4" fill="#dc9e42"/>
+</svg>
