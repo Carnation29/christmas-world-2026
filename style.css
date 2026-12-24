@@ -130,7 +130,7 @@ h2,.s5 h2{font-size:min(10vw,6cqh);top:13%;width:74%}
 .actions{display:flex;width:85%;justify-content:center}
 .actions button{font-size:14px;padding:9px 13px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}canvas{display:none}.layer{transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.snowfall{display:none}.layer{transform:none}}
 section:not(.s0) .strings b:nth-child(3),section:not(.s0) .strings b:nth-child(4),.s1 .homes,.lamp:before,.lamp:after,.tree i:after{display:none}
 .lamp,#lamp[aria-pressed=false] .lamp{background: url(art/lamp.webp) center/contain no-repeat;border:none;box-shadow:none;filter:drop-shadow(0 0 18px #ffba40)}
 #lamp[aria-pressed=false] .lamp{filter:brightness(.54) saturate(.65)}
@@ -296,17 +296,6 @@ section.active:not(.s0) .content{animation:none}
 #skip{position:absolute;right:5%;top:5%;color:#fff4d7;border-radius:30px;border:1px solid #e8c88788;background:#102b43dc;font-size:16px;padding-inline:20px;z-index:2}
 #journey .timeline{inset:auto 0 0;height:4px;background:#e2b456;transform-origin:left;animation:travel 7.4s linear both}
 @keyframes travel{from{scale:0 1}}
-#journey .camera{overflow:clip}
-.gate{position:absolute;inset:0;transform-origin:50% 49%}
-.gate img{translate:-50% -100%;object-fit:contain;object-position:bottom;max-height:62vh}
-.gate img:nth-child(2):is([src*="fir"],[src*="peaks"]){scale:-1 1;transform-origin:center}
-.gate.pass img,.gate.summit img{height:55vh;object-fit:fill}
-.gate.grove img{height:64vh;object-fit:fill}
-#journey .valley{inset:49% -30% -25%;background:#c6d9df;overflow:hidden;border-radius:40% 40% 0 0/13% 13% 0 0}
-.valley:before,.valley:after{content:'';position:absolute;inset:16% 0 0;background:#ffefd6;border-radius:50% 50% 0 0/25% 25% 0 0;rotate:8deg;box-shadow:0 -5px 15px #12213255}
-.valley:after{inset:35% -10% -20%;rotate:-9deg;background:#fff7e8}
-.flakes i{aspect-ratio:1;border-radius:50%;background:#fffc;animation:rush 4s linear infinite}
-@keyframes rush{from{transform:translate(calc(50vw - var(--fx)),calc(50vh - var(--fy))) scale(.2);opacity:0}40%{opacity:1}to{transform:translate(calc(var(--fx) - 50vw),calc(var(--fy) - 50vh)) scale(1.8);opacity:0}}
 .homes .right{filter:drop-shadow(4px 6px 5px #0004)}
 .square img,.street img{position:absolute;bottom:34%;width:min(17vw,26cqh)}
 .tower{left:29%}.greenhouse{right:27%;width:min(12vw,21cqh)!important}
@@ -315,8 +304,8 @@ section.active:not(.s0) .content{animation:none}
 .s1 #house{left:9%;width:min(26vw,40cqh)}
 @media(max-aspect-ratio:1/1){
 .night b{width:19vw;top:17%}
-.gate.grove img{height:37vh}
-.gate.pass img,.gate.summit img{height:36vh}
+
+
 .square img,.street img{bottom:45%;width:25vw}
 .tower{left:26%}.greenhouse{right:23%;width:19vw!important}
 .street .store{right:4%;bottom:41%;width:27vw}
@@ -324,28 +313,6 @@ section.active:not(.s0) .content{animation:none}
 .s1 #house{width:34vw;bottom:39%;left:3%}
 .s1 #lamp{left:78%;bottom:35%}
 }
-@media(max-aspect-ratio:1/1){
-.gate:not(.herd,.grove,.summit,.pass) img{scale:1.23;transform-origin:bottom}
-}
-.cutframe{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(2px 4px 3px #0a223b77);pointer-events:none}
-.gate:after,.gate:before,.banks:after,.banks:before{content:'';position:absolute;top:72%;left:-18%;width:63%;height:9%;border-radius:50%;background:#fff6e0;rotate:4deg;box-shadow:0 5px 7px #2838482b}
-.gate:after,.banks:after{left:auto;right:-18%;rotate:-4deg}
-.gate:before{z-index:1}
-.gate.summit:before,.gate.summit:after,.gate.pass:after,.gate.pass:before{width:88%;top:66%;height:19%;background:#e0eaf0}
-.gate.summit:before,.gate.summit:after{top:69%}
-.gate:before,.gate:after{clip-path:ellipse(50% 50%)}
-.banks:before,.banks:after{top:84%;height:28%;width:77%;rotate:9deg}
-.banks:after{rotate:-8deg;background:#e7eff1}
-.night b{top:19%}
-@media(max-aspect-ratio:1/1){
-.gate.summit img{height:38vh}
-}
-.gate.summit:before{left:-60%;width:220%;height:62%;top:68%;rotate:-3deg;border-radius:50% 50% 0 0/19% 18% 0 0;clip-path:none;background:#d6e4e9}
-.gate.summit:after{right:-54%;width:208%;height:56%;top:77%;rotate:5deg;clip-path:none;border-radius:50% 50% 0 0/20% 26% 0 0;background:#fff8e9}
-.gate.pass:before,.gate.pass:after{top:67%;width:78%}
-#journey .banks:before,#journey .banks:after{top:86%}
-#journey .night b{left:69%}
-
 /* The closing lights of the opening theatre */
 #journey .dusk{background:#062239a8;animation:twilight .75s 2.7s both}
 @keyframes twilight{from{opacity:0}}
@@ -542,3 +509,8 @@ section .next,.s3 .next{bottom:4.4%}
  .s0 .emerald:after{background-size:100% 42%;mask-image:linear-gradient(transparent 72%,black 76%)}
  .s0 .copy{top:25%}
 }
+
+#journey .scenery{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#journey.preparing{background:#102b43 url(art/stars.svg) center/400px auto}
+
+#journey:after{display:none}

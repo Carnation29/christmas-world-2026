@@ -350,6 +350,104 @@ album.addEventListener('touchend',e=>{
  }
 },{passive:false})
 
+// Project independent cutouts into one opaque viewport. No moving DOM tiles.
+function paperCamera(canvas,art,contour){
+ const ctx=canvas.getContext('2d',{alpha:false})
+ const sky=document.createElement('canvas'),border=document.createElement('canvas')
+ const aperture=new Path2D(contour.slice(contour.indexOf('M500')))
+ const edge=new Path2D('M-500 -500H1500V1500H-500Z')
+ edge.addPath(aperture)
+ let w,h,portrait
+ function resize(){
+  const scale=Math.min(devicePixelRatio,1.6,Math.sqrt(1750000/(innerWidth*innerHeight)))
+  w=Math.round(innerWidth*scale);h=Math.round(innerHeight*scale)
+  portrait=w<h
+  for(const el of [canvas,sky,border]){el.width=w;el.height=h}
+  const bg=sky.getContext('2d')
+  bg.fillStyle='#102b43';bg.fillRect(0,0,w,h)
+  bg.fillStyle='#ffeabd'
+  for(let i=1;i<=72;i++){
+   bg.beginPath();bg.arc((i*67%101)/101*w,(i*31%103)/103*h*.52,Math.min(w,h)*(.001+i%4*.00055),0,Math.PI*2);bg.fill()
+  }
+  bg.fillStyle='#fff1c4';bg.shadowColor='#ffdb8d';bg.shadowBlur=w*.025
+  bg.beginPath();bg.arc(w*.69,h*.225,Math.min(w,h)*.062,0,Math.PI*2);bg.fill()
+  const rim=border.getContext('2d')
+  rim.shadowColor='#061b3280';rim.shadowBlur=Math.min(w,h)*.015;rim.shadowOffsetY=h*.007
+  ;['#507e90','#80adba','#bdd9df'].forEach((color,i)=>{
+   const s=.91+i*.045
+   rim.setTransform(w*s/1000,0,0,h*s/1000,w*(1-s)/2,h*(1-s)/2)
+   rim.fillStyle=color;rim.fill(edge,'evenodd')
+  })
+ }
+ function hill(y,bend,color){
+  ctx.fillStyle=color
+  ctx.beginPath();ctx.moveTo(0,h*y)
+  ctx.bezierCurveTo(w*.32,h*(y+bend),w*.67,h*(y-bend),w,h*y)
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill()
+ }
+ const pairs=[
+  [5.2,'fir','fir',.12,.45],[4.5,'clock','blue',.23,.29],
+  [3.65,'bakery','chalet',.22,.32],[3,'house','fir',.15,.37],
+  [2.15,'fir','fir',.17,.40],[1.45,'fir','fir',.15,.5],
+  [.65,'fir','fir',.18,.40],[-.1,'fir','fir',.13,.54]
+ ]
+ function preview(){
+  ctx.drawImage(sky,0,0)
+  hill(.57,.09,'#e0eaf0')
+  hill(.72,-.19,'#fff6e5')
+  ctx.drawImage(border,0,0)
+ }
+ function paint(progress){
+  const t=progress*7.4
+  const z=t<3.1?t*1.94:6.014+1.53*(1-Math.pow(1-Math.min(1,(t-3.1)/1.58),2))
+  const depth=at=>1/Math.max(.28,1+(at-z)*.49)
+  ctx.drawImage(sky,0,0)
+  hill(.51,.035,'#a2bec9')
+  const peak=depth(8.7)
+  const pw=w*peak*2.06, ph=h*peak*(portrait?.42:.58)
+  ctx.drawImage(art.peaks,(w-pw)/2,h*(.49+.19*peak)-ph,pw,ph)
+  hill(.49+.16*peak,-.045,'#e0eaf0')
+  const pass=depth(6)
+  for(const side of [-1,1]){
+   const x=w*(.5+side*.55*pass)
+   const height=h*pass*(portrait?.33:.48)
+   ctx.drawImage(art.peaks,x-.47*w*pass,h*(.49+.22*pass)-height,.94*w*pass,height)
+  }
+  hill(.49+.20*pass,.09,'#f3eddf')
+  hill(.72,-.19,'#fff6e5')
+  for(const [at,left,right,inset,size] of pairs){
+   const k=depth(at),foot=h*(.49+.25*k)
+   if(foot>h*1.34)continue
+   for(const side of [-1,1]){
+    const name=side<0?left:right
+    const asset=art[name],fir=name==='fir'
+    const x=w*(.5+side*(.5-inset)*k)
+    let width=w*size*k
+    let height=fir?h*k*(portrait?.37:.59):width*asset.height/asset.width
+    if(!fir&&height>h*.51*k){height=h*.51*k;width=height*asset.width/asset.height}
+    if(x+width/2<0||x-width/2>w)continue
+    ctx.drawImage(asset,x-width/2,foot-height,width,height)
+    ctx.fillStyle='#fff4df'
+    ctx.beginPath();ctx.ellipse(x,foot,width*.52,h*.021*k,side*.035,0,Math.PI*2);ctx.fill()
+   }
+  }
+  hill(.87,.12,'#ecf1ed');hill(.92,-.15,'#fff8ec')
+  ctx.fillStyle='rgba(6,34,57,'+Math.min(.63,Math.max(0,(t-2.85)*.7))+')'
+  ctx.fillRect(0,0,w,h)
+  for(let i=0;i<27;i++){
+   const f=(t*.26+i*.37)%1
+   const x=w*(.5+Math.cos(i*2.4)*f*.75),y=h*(.5+Math.sin(i*2.4)*f*.74)
+   ctx.globalAlpha=f*.85;ctx.fillStyle='#fff'
+   ctx.beginPath();ctx.arc(x,y,(.6+f*2)*Math.min(w,h)/750,0,Math.PI*2);ctx.fill()
+  }
+  ctx.globalAlpha=1
+  const zoom=1+.55*Math.pow(Math.max(0,(progress-.87)/.13),2)
+  ctx.drawImage(border,(1-zoom)*w/2,(1-zoom)*h/2,w*zoom,h*zoom)
+ }
+ resize()
+ return {paint,resize,preview}
+}
+
 // Opening paper theatre. The same clock drives every depth plane.
 async function journey(){
  if(motion.matches||$('#journey'))return
@@ -359,29 +457,8 @@ async function journey(){
  stage.className='preparing'
  stage.setAttribute('aria-label','A Christmas journey through the village toward the mountains')
  const contour='M0 0H1000V1000H0Z M500 39 Q535 83 735 90 Q747 151 879 157 Q965 164 948 255 Q971 293 961 385 L962 815 Q946 872 848 879 Q821 920 713 916 Q551 920 500 965 Q440 919 292 919 Q179 923 146 878 Q40 869 39 803 L39 367 Q23 301 51 260 Q18 173 125 155 Q249 149 265 90 Q457 83 500 39Z'
- const surrounds=['#507e90','#80adba','#bdd9df'].map((color,i)=>`<path fill-rule="evenodd" fill="${color}" transform="translate(500 500) scale(${.91+i*.045}) translate(-500 -500)" d="${contour} M-100 -100H1100V1100H-100Z M0 0H1000V1000H0Z"/>`).join('')
- const cut=(name,x,w,y=74)=>`<img alt="" decoding="async" fetchpriority="high" src="art/intro/${name}.webp" style="left:${x}%;width:${w}%;top:${y}%">`
- const gate=(at,html,kind='')=>`<div class="gate ${kind}" data-at="${at}">${html}</div>`
- const trees=(at,x,w)=>gate(at,cut('fir',x,w)+cut('fir',100-x,w),'grove')
- stage.innerHTML=`<div class="night"><b></b></div>
- <div class="valley"></div>
- <div class="camera">
- ${gate(8.7,cut('peaks',50,206,73),'summit')}
- ${gate(6,cut('peaks',-3,95,71)+cut('peaks',103,95,71),'pass')}
- ${trees(5.2,12,45)}
- ${gate(4.5,cut('clock',23,28)+cut('blue',77,32))}
- ${gate(3.65,cut('bakery',78,34)+cut('chalet',22,25))}
- ${gate(3,cut('house',15,37)+cut('fir',86,36))}
- ${trees(2.15,17,40)}
- ${trees(1.45,15,50)}
- ${trees(.65,18,40)}
- ${trees(-.1,13,54)}
- </div>
- <div class="banks"></div>
+ stage.innerHTML=`<canvas class="scenery" aria-hidden="true"></canvas>
  <div class="wish" aria-label="Merry Christmas"><div class="festoon">${repeat(13,i=>`<i style="--n:${i};--drop:${36-(i-6)**2}"></i>`)}</div>${['Merry','Christmas'].map(word=>`<strong aria-hidden="true">${word==='Merry'?'<img class="hat" alt="" src="art/intro/cap.webp">':''}${[...word].map(c=>`<span>${c}</span>`).join('')}</strong>`).join(' ')}</div>
- <div class="dusk"></div>
- <svg class="cutframe" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">${surrounds}</svg>
- <div class="flakes">${repeat(19,i=>`<i style="--fx:${i*67%100}vw;--fy:${i*29%100}vh;left:var(--fx);top:var(--fy);width:${i%5+2}px;animation-delay:-${i%17*.24}s"></i>`)}</div>
  <button id="skip">Skip intro &nbsp; →</button><div class="timeline"></div>`
  document.body.append(stage)
  $('main').inert=true
@@ -389,8 +466,20 @@ async function journey(){
  scrollTo(0,0)
  const skip=$('#skip')
  const duration=7400
+ let frameId,timeout,camera,clock
+ function draw(){
+  camera.paint(Math.min(1,(clock.currentTime||0)/duration))
+  frameId=requestAnimationFrame(draw)
+ }
+ function refit(){
+  camera.resize()
+  camera.paint((clock.currentTime||0)/duration)
+ }
  function finish(){
   if(!stage.isConnected)return
+  cancelAnimationFrame(frameId)
+  clearTimeout(timeout)
+  window.removeEventListener('resize',refit)
   if(waitForIntro)loadStory()
   stage.remove()
   scrollTo(0,0)
@@ -408,41 +497,33 @@ async function journey(){
  skip.onclick=finish
  document.addEventListener('keydown',escape,true)
  motion.addEventListener('change',finish)
- // Paint the first camera position while the compact scenery downloads.
- const layers=[...stage.querySelectorAll('.gate')]
- const project=(at,t)=>'scale('+Math.min(3.25,900/Math.max(260,900+(at-t)*530)).toFixed(4)+')'
- for(const layer of layers)layer.style.transform=project(Number(layer.dataset.at),0)
- const ready=[...new Map([...stage.querySelectorAll('.gate img')].map(im=>[im.src,im])).values()]
- await Promise.race([
-  Promise.allSettled(ready.map(im=>im.decode())),
-  new Promise(resolve=>setTimeout(resolve,1800))
- ])
- if(!stage.isConnected)return
+ const art={}
+ const ready=['fir','peaks','house','chalet','bakery','clock','blue'].map(name=>{
+  const image=art[name]=new Image()
+  image.fetchPriority='high'
+  image.src='art/intro/'+name+'.webp'
+  return image.decode()
+ })
+ timeout=setTimeout(finish,5500)
+ try{
+  camera=paperCamera(stage.querySelector('.scenery'),art,contour)
+  camera.preview()
+  await Promise.all(ready)
+  if(!stage.isConnected)return
+  clearTimeout(timeout)
+  camera.paint(0)
+ }catch(error){finish();return}
+ window.addEventListener('resize',refit)
  stage.classList.remove('preparing')
- if(waitForIntro)loadStory()
- // Sample true perspective at small intervals, then let Chrome composite the
- // precomputed transforms. Each plane stops just after leaving the frame.
  const play=(el,frames)=>el.animate(frames,{duration,fill:'both'})
- for(const layer of layers){
-  const at=Number(layer.dataset.at)
-  const frames=[]
-  for(let step=0;step<=60;step++){
-   const offset=step/100
-   const t=offset<=.4?offset*15.625:6.25+1.42*(1-((.6-offset)/.2)**2)
-   const opacity=at>=6?1:Math.max(0,Math.min(1,(at+1.24-t)/.24))
-   frames.push({offset,transform:project(at,t),opacity})
-   if(!opacity)break
-  }
-  frames.push({...frames[frames.length-1],offset:1})
-  play(layer,frames)
- }
- stage.querySelector('.cutframe').animate([{transform:'scale(1)'},{transform:'scale(1.54)'}],{delay:duration*.87,duration:duration*.13,fill:'forwards'})
- play(stage.querySelector('.night b'),[{opacity:1,offset:.36},{opacity:0,offset:.46},{opacity:0}])
  stage.querySelectorAll('.wish span').forEach((el,i)=>{
   const start=.415+i*.007
   play(el,[{offset:start,opacity:0,transform:'translateY(.35em) scale(.65)'},{offset:start+.07,opacity:1,transform:'translateY(-.05em) scale(1.05)'},{offset:start+.1,opacity:1,transform:'none'},{opacity:1,transform:'none'}])
  })
- play(stage,[{opacity:1,offset:.90},{opacity:0}]).onfinish=finish
+ clock=play(stage,[{opacity:1,offset:.90},{opacity:0}])
+ clock.onfinish=finish
+ frameId=requestAnimationFrame(draw)
+ if(waitForIntro)loadStory()
 }
 journey()
 $('#replay').addEventListener('click',journey)
