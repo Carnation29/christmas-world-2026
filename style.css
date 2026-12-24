@@ -501,3 +501,44 @@ section .next,.s3 .next{bottom:4.4%}
 #journey.preparing :is(.timeline,.wish,.hat,.festoon,.festoon i,.dusk){animation-play-state:paused}
 #journey.preparing .timeline{opacity:0}
 #journey .cutframe{filter:none}
+
+/* Emerald village cover */
+.s0{background:#034332}
+.s0 .emerald{position:absolute;inset:0;background:url(art/emerald.webp) center/100% 100% no-repeat;transition:transform .82s ease-in}
+.s0.unwrap .emerald{transform:scale(1.22)}
+.s0 .copy{top:21%;width:82%}
+.s0 h1{font-size:min(6vw,9cqh);margin:1.5cqh 0 2.6cqh}
+.s0 .pair{height:min(32cqh,21vw);bottom:6%}
+.s0 .ribbon{top:2%;width:min(17cqh,19vw)}
+#music{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:16;display:flex;align-items:center;gap:7px;background:#103e34;color:#ffedc5;border:1px solid #e2bc7c;font:15px Georgia,serif;border-radius:26px;box-shadow:0 3px 8px #09231955}
+#music[aria-pressed=true] svg{color:#ffca70}
+@media(max-aspect-ratio:6/5){
+ .s0 .emerald{background-size:100% 170%}
+ .emerald:before,.emerald:after{content:'';position:absolute;inset:0;background:url(art/emerald.webp) center top/100% 65% no-repeat;mask-image:linear-gradient(black 18%,transparent 31%)}
+ .emerald:after{background-position:center bottom;background-size:100% 55%;mask-image:linear-gradient(transparent 65%,black 70%)}
+ .s0 .pair{height:min(27cqh,39vw);bottom:5%}
+ .s0 .copy{top:22%;width:87%}
+ .s0 h1{font-size:min(9vw,7cqh)}
+ .s0 .ribbon{width:min(16cqh,29vw);top:4%}
+}
+@media(max-aspect-ratio:3/4){
+ .s0 h1{font-size:min(11.4vw,6.7cqh);margin:2cqh auto 3.5cqh}
+ .s0 .pair{height:min(28cqh,51vw)}
+ .s0 .copy{top:23%}
+ .s0 .emerald:after{background-size:100% 44%;mask-image:linear-gradient(transparent 67%,black 76%)}
+}
+@media(max-width:600px){
+ #music{font-size:13px;gap:4px;padding:6px 10px;left:8px;top:max(8px,env(safe-area-inset-top))}
+ #music svg{width:16px}
+ .s0 .primary{font-size:15px;padding:15px 20px}
+}
+@media(max-aspect-ratio:6/5){
+ .s0 .emerald{background-size:153% 168%;background-position:center 33%}
+ .s0 .emerald:after{background-position:center bottom 3cqh;background-color:#f6e9d3}
+ .s0 .pair{bottom:8%}
+}
+@media(max-aspect-ratio:3/4){
+ .s0 .emerald:before{background-size:100% 54%}
+ .s0 .emerald:after{background-size:100% 42%;mask-image:linear-gradient(transparent 72%,black 76%)}
+ .s0 .copy{top:25%}
+}

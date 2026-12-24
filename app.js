@@ -10,7 +10,7 @@ const tree=`<div class="tree">${repeat(5,i=>`<i style="--i:${4-i}"></i>`)}<b>★
 const marks=['♥','★','<img alt="" loading="lazy" src="art/bow.webp">','<svg viewBox="0 0 40 40" width="34"><path fill="#efb43e" d="M17 6a3 3 0 1 1 6 0Q33 8 32 22L37 29H3L8 22Q7 8 17 6M15 31a5 5 0 0 0 10 0"/></svg>','❄︎']
 const titles=[story.intro,story.greeting,'Our memories','Decorate our tree','A Christmas gift',story.finalHeading]
 const center=[
-`<div class="flap"></div><div class="flap other"></div><div class="strap"></div>${img('bow','ribbon',false)}<div class="copy"><small>Christmas · ${story.christmasYear}</small><h1></h1><button class="primary" id="open">Open your Christmas surprise <span>→</span></button></div>${couple(false)}`,
+`<div class="strap"></div>${img('bow','ribbon',false)}<div class="copy"><small>Christmas · ${story.christmasYear}</small><h1></h1><button class="primary" id="open">Open your Christmas surprise <span>→</span></button></div>${couple(false)}`,
 `<h2></h2><p>Tap the cottage windows and lantern to light the night.</p><button id="house" aria-label="Cottage windows" aria-pressed="false">${img('house')}</button><button id="lamp" aria-label="Lantern" aria-pressed="false">${lamp}</button>${img("sled","model sled")}${next('Explore our little world')}`,
 `<h2></h2><div class="cord"></div><div class="album"><div class="strip"></div><button id="prev" aria-label="Previous memory">←</button><button id="forward" aria-label="Next memory">→</button><button id="pause">Pause slideshow</button></div><p id="counter" aria-live="polite"></p>${next('To our tree')}`,
 `<h2></h2>${tree}${img("topper","model topper")}<div class="tray">${story.ornaments.map((o,i)=>`<button aria-label="${o.label}">${marks[i]}</button>`).join('')}</div><p id="note" aria-live="polite"></p><div id="status"></div>${next('Find your gift')}`,
@@ -18,11 +18,14 @@ const center=[
 `<h2></h2>${tree}${img("heart","model heart")}${lamp}${lamp}<p></p><div class="actions"><button class="read">Read my letter again</button><button id="replay">Replay our Christmas</button></div>`]
 const plane=(d,c,html='')=>`<div class="layer ${c}" style="--d:${d}" aria-hidden="true">${html}</div>`
 $('main').innerHTML=center.map((body,i)=>{
- const art=(n,c)=>img(n,c,i!==0)
+ if(i===0)return `<section id="page0" class="s0" tabindex="-1">
+ <div class="emerald" aria-hidden="true"></div>
+ <div class="content">${body}</div></section>`
+ const art=(n,c)=>img(n,c,true)
  return `<section id="page${i}" class="s${i}" tabindex="-1">
  ${i===2?'':plane(.1,'stars')}
  ${i===2||i===4?'':plane(.22,'far')+plane(.32,'forest',repeat(9,j=>art('fir','')))+plane(.43,'snow')}
- ${i===0?plane(.49,'homes',art('house','left')+art('blue','right')):''}
+
  ${i===1?plane(.51,'square',art('clock','tower')+art('chalet','greenhouse'))+plane(.59,'street',art('bakery','store')+art('blue','cabin')):''}
  ${i===2||i===4?'':plane(.56,'bank')+plane(.66,'pines',art('fir','left')+art('fir','right'))}
  ${[0,3,4].includes(i)?plane(.7,'strings',repeat(6,j=>`<b style="left:${[13,19,26,74,81,87][j]}%;height:${[33,22,14,14,22,33][j]}%">★</b>`)):''}
@@ -443,3 +446,39 @@ async function journey(){
 }
 journey()
 $('#replay').addEventListener('click',journey)
+
+// Audible autoplay depends on the browser. Retry on a real interaction only
+// while the listener hasn't chosen to pause the soundtrack.
+const song=$('#song'), music=$('#music')
+song.volume=.45
+let wantsMusic=true
+function showPlayback(){
+ const playing=!song.paused
+ music.setAttribute('aria-pressed',String(playing))
+ music.setAttribute('aria-label',(playing?'Pause':'Play')+' Ishq Wala Love')
+ music.querySelector('span').textContent=playing?'Pause music':'Play music'
+}
+function startMusic(){
+ if(!wantsMusic||!song.paused)return
+ song.play().catch(error=>{
+  showPlayback()
+  if(!['NotAllowedError','AbortError'].includes(error.name)){
+   music.querySelector('span').textContent='Retry music'
+  }
+ })
+}
+song.addEventListener('play',showPlayback)
+song.addEventListener('pause',showPlayback)
+music.addEventListener('click',()=>{
+ wantsMusic=song.paused
+ if(wantsMusic)startMusic()
+ else song.pause()
+})
+function unlockMusic(e){
+ if(e.isTrusted&&!music.contains(e.target))startMusic()
+}
+document.addEventListener('click',unlockMusic,true)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'||e.key===' '||e.key==='Escape')unlockMusic(e)
+},true)
+startMusic()
