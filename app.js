@@ -7,13 +7,12 @@ const couple=(lazy=true)=>`<div class="pair" role="img" aria-label="Biswajit and
 const next=t=>`<a class="next" aria-label="${t}" href="#story"><span></span></a>`
 const lamp='<i class="lamp"></i>'
 const tree=`<div class="tree">${repeat(5,i=>`<i style="--i:${4-i}"></i>`)}<b>★</b></div>`
-const marks=['♥','★','<img alt="" loading="lazy" src="art/bow.webp">','<svg viewBox="0 0 40 40" width="34"><path fill="#efb43e" d="M17 6a3 3 0 1 1 6 0Q33 8 32 22L37 29H3L8 22Q7 8 17 6M15 31a5 5 0 0 0 10 0"/></svg>','❄︎']
 const titles=[story.intro,story.greeting,'Our memories','Decorate our tree','A Christmas gift',story.finalHeading]
 const center=[
 `<div class="strap"></div>${img('bow','ribbon',false)}<div class="copy"><small>Christmas · ${story.christmasYear}</small><h1></h1><button class="primary" id="open">Open your Christmas surprise <span>→</span></button></div>${couple(false)}`,
 `<h2></h2><p>Tap the cottage windows and lantern to light the night.</p><button id="house" aria-label="Cottage windows" aria-pressed="false">${img('house')}</button><button id="lamp" aria-label="Lantern" aria-pressed="false">${lamp}</button>${img("sled","model sled")}${next('Explore our little world')}`,
 `<h2></h2><div class="cord"></div><div class="album"><div class="strip"></div><button id="prev" aria-label="Previous memory">←</button><button id="forward" aria-label="Next memory">→</button><button id="pause">Pause slideshow</button></div><p id="counter" aria-live="polite"></p>${next('To our tree')}`,
-`<h2></h2>${tree}${img("topper","model topper")}<div class="tray">${story.ornaments.map((o,i)=>`<button aria-label="${o.label}">${marks[i]}</button>`).join('')}</div><p id="note" aria-live="polite"></p><div id="status"></div>${next('Find your gift')}`,
+`<h2></h2>${tree}<p id="note"></p>${next('Find your gift')}`,
 `<h2></h2>${img("gifts","model gifts")}<button id="box" aria-label="Open gift"><i>${img('bow')}</i></button><button class="read primary">Open my letter</button>${next('One last page')}`,
 `<h2></h2>${tree}${img("heart","model heart")}${lamp}${lamp}<p></p><div class="actions"><button class="read">Read my letter again</button><button id="replay">Replay our Christmas</button></div>`]
 const plane=(d,c,html='')=>`<div class="layer ${c}" style="--d:${d}" aria-hidden="true">${html}</div>`
@@ -105,7 +104,7 @@ function checkCadence(){
  requestAnimationFrame(measure)
 }
 checkCadence()
-function go(i){sections[i].focus({preventScroll:true});sections[i].scrollIntoView({behavior:motion.matches?'instant':'smooth'})}
+function go(i){sections[i].focus({preventScroll:true});(sections[i]===treeScene?grove:sections[i]).scrollIntoView({behavior:motion.matches?'instant':'smooth'})}
 all('.next').forEach((b,i)=>{
  b.href='#'+sections[i+2].id
  b.onclick=e=>{e.preventDefault();go(i+2)}
@@ -113,6 +112,8 @@ all('.next').forEach((b,i)=>{
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||$('dialog').open||!['PageDown','PageUp'].includes(e.key))return
  const current=sections.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2)
+ if(sections[current]===treeScene&&e.key==='PageDown'&&travel<.9){e.preventDefault();finishTree();return}
+ if(sections[current]===treeScene&&e.key==='PageUp'&&travel>.01){e.preventDefault();go(current);return}
  if(sections[current].offsetHeight>innerHeight+2)return
  e.preventDefault()
  go(Math.max(0,Math.min(sections.length-1,current+(e.key==='PageDown'?1:-1))))
@@ -201,21 +202,92 @@ function burst(el){
  const a=document.createElement('i');a.className='spark';el.append(a)
  a.animate([{transform:'translate(0,0)'},{transform:`translate(${Math.sin(i)*210}px,${Math.cos(i)*210}px) rotate(400deg)`,opacity:0}],900).onfinish=()=>a.remove()
  }}
-const pine=$('.s3 .tree')
-function update(note){
- const left=all('.tray button:not(:disabled)').length
- $('#note').textContent=note||'Choose an ornament for our tree.'
- $('#status').innerHTML=(left?left+' left':'All lit up!')+' <button id="reset">Reset</button>'
- $('#reset').onclick=()=>{all('.tray button').forEach(b=>b.disabled=false);all('.bauble').forEach(b=>b.remove());pine.classList.remove('lit');update();$('.tray button').focus()}
- if(!left){pine.classList.add('lit');burst(pine)}
-}
-all('.tray button').forEach((b,i)=>b.onclick=()=>{
- b.disabled=true
- pine.insertAdjacentHTML('beforeend',`<span class="bauble o${i}">${marks[i]}</span>`)
- update(story.ornaments[i].message)
- $('.tray button:enabled,#reset').focus({preventScroll:true})
+// Each ornament travels from an independent starting point to its branch.
+const treeScene=$('.s3')
+const pine=treeScene.querySelector('.tree')
+const grove=document.createElement('div')
+grove.className='tree-scroll'
+treeScene.before(grove)
+grove.append(treeScene)
+const star=pine.querySelector('b')
+star.textContent='★'
+const decorations=[
+ '<path fill="#c72c38" d="M24 43C-18 13 14 -1 24 15C34 -1 66 13 24 43Z"/><path fill="#f45850" d="M24 40C-12 12 15 4 24 16Z"/>',
+ '<path fill="#efb13b" d="M24 3L30 17L46 19L34 30L37 45L24 37L11 45L14 30L2 19L18 17Z"/><path fill="#fff1a5" d="M24 4V25L3 19L18 17ZM24 25L36 44L24 37ZM24 25L45 19L31 17Z"/>',
+ img('bow'),
+ '<circle cx="24" cy="39" r="5" fill="#b77421"/><path fill="#e9a630" d="M6 37Q12 30 12 21A12 12 0 0 1 36 21Q36 30 42 37Z"/><path fill="#ffdb73" d="M24 10Q15 11 15 23L12 33H24Z"/><path d="M7 36H41" stroke="#fff1b1" stroke-width="4"/>',
+ '<circle cx="24" cy="24" r="21" fill="#43788b"/><g stroke="#fff7e1" stroke-width="3" stroke-linecap="round">'+repeat(6,i=>`<path transform="rotate(${60*i} 24 24)" d="M24 24V7M19 11L24 16L29 11"/>`)+'</g>'
+]
+const routes=[
+ [31,76,-1,53],[69,76,1,59],[38,51,-1,36],[62,51,1,43],[50,28,-1,26]
+]
+const lights=document.createElement('div')
+lights.className='twinkle'
+lights.innerHTML=[.19,.32,.45,.58,.71].map((r,i)=>repeat(5+i,j=>{
+ const a=j/(4+i)*2-1
+ return `<span style="left:${50+a*(10+i*6)}%;top:${100*r+5*(1-a*a)}%"></span>`
+})).join('')
+pine.append(lights)
+const pieces=routes.map(([x,y,side,launch],i)=>{
+ const item=document.createElement('span')
+ item.className='ornament'
+ item.setAttribute('role','img')
+ item.ariaLabel=story.ornaments[i].label
+ item.style.left=x+'%'
+ item.style.top=y+'%'
+ item.innerHTML=i===2?decorations[i]:`<svg viewBox="0 0 48 48" stroke="#ffe6aa" stroke-width="1.1" stroke-linejoin="round">${decorations[i]}</svg>`
+ pine.append(item)
+ return {item,x,y,side,launch}
 })
-update()
+const treeArrow=treeScene.querySelector('.next')
+const message=$('#note')
+const clamp=n=>Math.max(0,Math.min(1,n))
+let travel=0,treeFrame=0,lastStep=-2
+function drawTree(){
+ treeFrame=0
+ const bounds=grove.getBoundingClientRect()
+ const width=treeScene.clientWidth,height=treeScene.clientHeight
+ const spread=pine.offsetWidth,rise=pine.offsetHeight
+ travel=motion.matches?1:clamp(-bounds.top/Math.max(1,bounds.height-height))
+ const reach=Math.min(width*.34,height*.55)
+ pieces.forEach(({item,x,y,side,launch},i)=>{
+  const p=clamp((travel-i*.134)/.235)
+  const remaining=1-p*p*(3-2*p)
+  const arc=Math.sin(p*Math.PI)
+  const dx=(side*reach*(i===4?.68:1)-(x-50)*spread/100)*remaining
+  const dy=((launch-53)*height/100-(y-50)*rise/100)*remaining-arc*height*(i===3?.045:.085)
+  item.style.transform=`translate3d(${dx}px,${dy}px,0) rotate(${side*(remaining*24-arc*24)}deg) scale(${1+arc*.25+remaining*.14})`
+ })
+ const crown=clamp((travel-.71)/.19)
+ star.style.transform=`translate3d(${reach*.65*(1-crown)}px,${Math.sin(crown*Math.PI)*-height*.045}px,0) rotate(${(1-crown)*68}deg)`
+ const glow=clamp((travel-.83)/.1)
+ lights.style.opacity=glow
+ pine.classList.toggle('lit',glow>.55)
+ const step=travel>=.9?5:Math.min(4,Math.max(-1,Math.floor((travel-.14)/.134)))
+ if(lastStep!==step){
+  if(step===5&&lastStep===4)burst(pine)
+  lastStep=step
+  message.textContent=step<0?'Scroll to decorate our tree':step===5?'Every little light is a wish for us.':story.ornaments[step].message
+  treeArrow.ariaLabel=step===5?'Find your gift':'Light up our tree'
+ }
+}
+function queueTree(){
+ if(!treeFrame)treeFrame=requestAnimationFrame(drawTree)
+}
+addEventListener('scroll',()=>{if(treeScene.classList.contains('active'))queueTree()},{passive:true})
+addEventListener('resize',queueTree)
+motion.addEventListener('change',queueTree)
+new ResizeObserver(queueTree).observe(grove)
+function finishTree(){
+ const end=grove.getBoundingClientRect().bottom+scrollY-treeScene.clientHeight
+ scrollTo({top:end,behavior:motion.matches?'instant':'smooth'})
+}
+treeArrow.onclick=e=>{
+ e.preventDefault()
+ if(travel<.9)finishTree()
+ else go(sections.indexOf(treeScene)+1)
+}
+drawTree()
 const letter=$('dialog')
 $('dialog p').textContent=story.loveLetter
 let timer
@@ -231,7 +303,7 @@ $('#replay').onclick=()=>{
  clearTimeout(opening);opening=null;clearTimeout(timer)
  sections[0].classList.remove('unwrap');sections[1].classList.remove('seen')
  all('[aria-pressed]').forEach(b=>b.ariaPressed='false')
- resetChapters();memory(-index);setPaused(false);$('#reset').click();$('#box').classList.remove('opened');$('#secret').textContent='Unseal a little wish ♡'
+ resetChapters();memory(-index);setPaused(false);$('#box').classList.remove('opened');$('#secret').textContent='Unseal a little wish ♡'
  sections[0].focus({preventScroll:true});scrollTo(0,0)
 }
 // Decode the next chapter before it enters the viewport.
@@ -262,6 +334,7 @@ const observer=new IntersectionObserver(entries=>entries.forEach(({target,isInte
   target.classList.remove('unwrap')
  }
  if(target.matches(".s2"))schedule()
+ if(target===treeScene)queueTree()
  if(isIntersecting){target.classList.add("seen");active.add(target);if(x||y)queuePointer()}else active.delete(target)
 }))
 sections.forEach(s=>observer.observe(s))
@@ -279,7 +352,8 @@ for(const [i,section] of sections.entries()){
  const theme=edgeArt[section.id]
  drift.classList.add('edge-'+theme)
  drift.style.setProperty('--edge-art','url("art/edges/'+theme+'.svg")')
- section.before(drift)
+ const boundary=section===treeScene?grove:section
+ boundary.before(drift)
 }
 let x=0,y=0,u=0,v=0,pending=0,scrolling=false,settled
 function resumePointer(){
