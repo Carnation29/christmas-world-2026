@@ -18,12 +18,12 @@ const center=[
   <span class="lid"><span>For you</span></span>
   <span class="stationery"><strong></strong><span></span><em></em></span>
   <span class="pocket"></span>
-  <span class="tie across"></span><span class="tie down"></span>
+  <span class="tie across"></span><span class="tie down"></span><span class="tie across west"></span><span class="tie down south"></span>
   <svg class="knot" viewBox="-60 -40 120 100">
-   <defs><linearGradient id="silk"><stop stop-color="#662d21"/><stop offset=".42" stop-color="#b16b54"/><stop offset="1" stop-color="#58251d"/></linearGradient></defs>
+   <defs><linearGradient id="silk"><stop stop-color="#8c0d23"/><stop offset=".42" stop-color="#f14043"/><stop offset="1" stop-color="#790d20"/></linearGradient></defs>
    <g fill="none" stroke="url(#silk)" stroke-width="10">
-    <path d="M0 0C-16 -32 -59 -27 -43 -10Q-33 -3 0 0C35 -45 72 -13 27 -6Z"/>
-    <path d="M0 0Q-7 25 -34 45M0 0Q20 18 19 44" stroke-width="14"/>
+    <path d="M0 0C-16 -32 -59 -27 -43 -10Q-33 -3 0 0"/><path d="M0 0C35 -45 72 -13 27 -6Z"/>
+    <path d="M0 0Q-7 25 -34 45" stroke-width="14"/><path d="M0 0Q20 18 19 44" stroke-width="14"/>
    </g><rect x="-10" y="-9" width="20" height="19" rx="5" fill="url(#silk)"/>
   </svg>
  </span></button>
@@ -315,6 +315,8 @@ parcel.className='parcel'
 gift.before(parcel)
 parcel.append(gift)
 const mail=$('.mailer'), sheet=$('.stationery'), flap=$('.lid'), knot=$('.knot')
+const [leftLoop,rightLoop,leftEnd,rightEnd,centerTie]=knot.querySelectorAll('path,rect')
+const ribbons=all('.mailer .tie')
 const letterText=story.loveLetter
 const greeting=letterText.indexOf('.')+1, sign=letterText.lastIndexOf('Love,')
 $('.stationery strong').textContent=letterText.slice(0,greeting)
@@ -329,22 +331,30 @@ function drawGift(){
   const x=Math.max(0,Math.min(1,(t-a)/(b-a)))
   return x*x*(3-2*x)
  }
- const settle=phase(0,.21), pull=phase(.24,.4), open=phase(.4,.55)
- const lift=phase(.54,.73), turn=phase(.71,.91)
+ const settle=phase(0,.16), open=phase(.47,.60)
+ const lift=phase(.59,.76), turn=phase(.75,.94)
  const angle=22-27*settle+5*open
  const scale=.74+.26*settle
  const drop=12*open+105*lift
  mail.style.transform=`translateY(${drop}cqh) rotate(${angle}deg) scale(${scale})`
- knot.style.transform=`rotate(${-40*pull}deg) scale(${1-pull})`
- $('.across').style.transform=`scaleX(${1-pull})`
- $('.down').style.transform=`scaleY(${1-pull})`
+ // Pull the two tails in sequence, then let each band unwind from the knot.
+ const left=phase(.15,.31), right=phase(.20,.35), release=phase(.30,.41)
+ leftLoop.style.transform=`rotate(${-18*left}deg) scale(${1-left})`
+ rightLoop.style.transform=`rotate(${23*right}deg) scale(${1-right})`
+ const horizontal=phase(.34,.47), vertical=phase(.31,.45)
+ leftEnd.style.transform=`translateX(${-110*horizontal}px) rotate(${32*left+18*horizontal}deg) scaleY(${1+.65*left})`
+ rightEnd.style.transform=`translateX(${319*horizontal}px) rotate(${-48*right-20*horizontal}deg) scaleY(${1+.85*right})`
+ centerTie.style.transform=`scale(${1-release})`
+ knot.style.opacity=1-phase(.395,.47)
+ ribbons[0].style.transform=ribbons[2].style.transform=`scaleX(${1-horizontal})`
+ ribbons[1].style.transform=ribbons[3].style.transform=`scaleY(${1-vertical})`
  flap.style.transform=`perspective(1100px) rotateX(${180*open}deg)`
- flap.firstElementChild.style.opacity=1-phase(.4,.465)
+ flap.firstElementChild.style.opacity=1-phase(.47,.53)
  flap.style.zIndex=open>.5?0:3
  const zoom=Math.min(1.48,.65*h/Math.min(innerWidth*.84,h*.66))
  sheet.style.transform=`translateY(-${drop+9*lift*(1-turn)}cqh) rotate(${90*(1-turn)}deg) scale(${.96+(zoom-.96)*phase(.81,.94)})`
  sheet.style.zIndex=lift>.98?5:1
- sheet.style.setProperty('--ink',.23+.77*phase(.71,.94))
+ sheet.style.setProperty('--ink',.23+.77*phase(.75,.94))
  $('#box').classList.toggle('unwrapped',t>.81)
 }
 function queueGift(){if(!giftFrame)giftFrame=requestAnimationFrame(drawGift)}
